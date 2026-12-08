@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#000;color:#f5f5f7;font-family:Inter,system-ui,sans-serif}
+h1,h2,h3,button{font-family:Poppins,sans-serif}
+.wrap{max-width:900px;margin:auto;padding:18px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.card{background:#050607;border:1px solid #16191d;border-radius:16px;padding:16px;margin-bottom:16px}
+label{display:block;font-size:12px;color:#9aa3aa;margin:10px 0 5px}
+input,textarea{width:100%;background:#000;border:1px solid #23272c;color:#fff;border-radius:10px;padding:11px;font:inherit;outline:none}
+input:focus,textarea:focus{border-color:#20c982;box-shadow:0 0 10px rgba(32,201,130,.5)}
+textarea{min-height:90px;resize:vertical}
+.prices{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.prices label{margin-top:0}
+.btn{border:0;border-radius:10px;padding:12px 16px;font-weight:600;color:#fff;background:linear-gradient(100deg,#c900e8,#e000f5);box-shadow:0 0 14px rgba(208,0,237,.5);cursor:pointer}
+.btn.g{background:linear-gradient(100deg,#20c982,#7dffc4);color:#00180d;box-shadow:0 0 14px rgba(32,201,130,.5)}
+.btn.o{background:#0a0b0d;border:1px solid #2a2e33;box-shadow:none}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sw{display:flex;border:1px solid #23272c;border-radius:10px;overflow:hidden}
+.sw button{border:0;padding:9px 14px;background:#000;color:#9aa3aa;cursor:pointer;font-weight:600}
+.sw button.on{background:#0f3a2a;color:#54e5ad}.sw button.off.on{background:#351417;color:#ff7b82}
+#login{max-width:360px;margin:18vh auto;text-align:center}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#eafff5;color:#063b26;padding:11px 18px;border-radius:12px;font-weight:600;display:none}
+@media(max-width:560px){.prices{grid-template-columns:repeat(2,1fr)}}
+</style></head><body>
+<div id="login" class="card"><h2>Admin Login</h2><label>Password</label><input id="pw" type="password" autocomplete="off" placeholder="Enter password" onkeydown="if(event.key==='Enter')login()"><div style="height:12px"></div><button class="btn g" style="width:100%" onclick="login()">Login</button></div>
+<div id="app" class="wrap" style="display:none">
+<div class="bar"><h1 style="margin:0">Dashboard Control</h1><div class="row"><button class="btn g" onclick="save()">Save</button><button class="btn" onclick="exportCfg()">Export config.json</button><button class="btn o" onclick="document.getElementById('imp').click()">Import</button><button class="btn o" onclick="logout()">Logout</button><input type="file" id="imp" accept=".json" style="display:none" onchange="importCfg(event)"></div></div>
+<div class="card"><h3 style="margin-top:0">Payment &amp; Security</h3><label>UPI ID</label><input id="upi" placeholder="name@bank"><label>Change admin password (leave empty to keep)</label><input id="newpw" type="password" autocomplete="new-password" placeholder="New password"></div>
+<div id="list"></div>
+<p style="font-size:12px;color:#8a9298;line-height:1.6">Save: changes apply on this browser only. For all visitors, click Export config.json and upload it next to index.html on your hosting.</p>
+</div><div id="toast" class="toast"></div>
+<script>
+const PRODUCTS=[["root","EripHex[Root]","Android"],["proxy","EripHex[Proxy]","Android"],["brutal","EripHex[Brutal]","Android"],["config","EripHex[Config]","Android"],["iosproxy","EripHex[ios proxy]","iOS"],["iosxit","EripHex[ios Xit]","iOS"],["iosconfig","EripHex[ios config]","iOS"]];
+const PLANS=["1 Day","2 Day","3 Day","7 Day","1 Month"],DEF=[80,150,230,500,1900];
+let cfg={upi:"traderrxo@axl",products:{}};
+try{let c=JSON.parse(localStorage.getItem("eriphex_cfg")||"null");if(c){cfg=c;cfg.products=cfg.products||{}}}catch(e){}
+function pw(){return localStorage.getItem("eriphex_admin_pw")||"102030"}
+let fails=+sessionStorage.getItem("f")||0;
+function login(){if(fails>=5){toast("Too many attempts. Close tab and retry.");return}
+if(document.getElementById("pw").value===pw()){sessionStorage.setItem("ok","1");show()}else{fails++;sessionStorage.setItem("f",fails);toast("Wrong password")}}
+function show(){document.getElementById("login").style.display="none";document.getElementById("app").style.display="block";render()}
+function logout(){sessionStorage.removeItem("ok");location.reload()}
+if(sessionStorage.getItem("ok")==="1")show();
+function defDesc(pl){return "Undetectable "+(pl==="iOS"?"iOS":"Root")+" EripHex\n100% Headshot rate Android Panel\nAdded Aor Esp Modules"}
+function esc(t){return String(t).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]))}
+function render(){document.getElementById("upi").value=cfg.upi||"";
+document.getElementById("list").innerHTML=PRODUCTS.map(([id,name,pl])=>{const c=cfg.products[id]||{};const on=c.status==="online";const pr=c.prices||[];
+return `<div class="card"><div class="head"><h3 style="margin:0">${name} <small style="color:#8a9298">${pl}</small></h3><div class="sw"><button class="${on?"on":""}" onclick="setSt('${id}','online')">Online</button><button class="off ${!on?"on":""}" onclick="setSt('${id}','offline')">Offline</button></div></div>
+<label>Description (shown under dashboard)</label><textarea id="d_${id}">${esc(c.desc!==undefined&&c.desc!==""?c.desc:defDesc(pl))}</textarea>
+<label>Download link</label><input id="l_${id}" placeholder="https://..." value="${esc(c.link||"")}">
+<label>Prices (₹, before 10% discount)</label><div class="prices">${PLANS.map((n,i)=>`<div><label>${n}</label><input type="number" min="0" id="p_${id}_${i}" value="${pr[i]!==undefined&&pr[i]!==""?pr[i]:DEF[i]}"></div>`).join("")}</div></div>`}).join("")}
+function setSt(id,v){collect();cfg.products[id].status=v;render()}
+function collect(){cfg.upi=document.getElementById("upi").value.trim();PRODUCTS.forEach(([id])=>{const c=cfg.products[id]=cfg.products[id]||{};const d=document.getElementById("d_"+id);if(!d)return;c.desc=d.value;c.link=document.getElementById("l_"+id).value.trim();c.prices=PLANS.map((_,i)=>Number(document.getElementById(`p_${id}_${i}`).value)||0);c.status=c.status||"offline"})}
+function save(){collect();localStorage.setItem("eriphex_cfg",JSON.stringify(cfg));const n=document.getElementById("newpw").value;if(n){localStorage.setItem("eriphex_admin_pw",n);document.getElementById("newpw").value=""}toast("Saved")}
+function exportCfg(){collect();const b=new Blob([JSON.stringify(cfg,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="config.json";a.click()}
+function importCfg(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{cfg=JSON.parse(r.result);cfg.products=cfg.products||{};render();toast("Imported - press Save")}catch(x){toast("Invalid file")}};r.readAsText(f)}
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2200)}
+</script></body></html>
